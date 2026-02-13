@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Laurel Pro v6</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #1F4E78; text-align: center; margin-bottom: 20px; }
+        .input-group { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; justify-content: center; }
+        .input-box { display: flex; flex-direction: column; }
+        label { font-weight: bold; color: #4b5563; margin-bottom: 5px; }
+        input, select { padding: 10px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 16px; width: 150px; }
+        input:focus, select:focus { border-color: #1F4E78; outline: none; }
+        
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px; text-align: center; position: relative; }
+        .card.highlight { background: #E2EFDA; border-color: #8EA9DB; }
+        .card-title { font-size: 0.9em; color: #6b7280; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-price { font-size: 1.8em; font-weight: bold; color: #1F4E78; }
+        .card-note { font-size: 0.75em; color: #ef4444; margin-top: 5px; font-weight: bold; }
+        
+        .footer { text-align: center; margin-top: 30px; font-size: 0.8em; color: #9ca3af; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🖩 Calculadora Laurel Pro</h1>
+
+    <div class="input-group">
+        <div class="input-box">
+            <label>Costo Base ($)</label>
+            <input type="number" id="costoBase" placeholder="0.00" step="0.50" oninput="calcular()">
+        </div>
+        <div class="input-box">
+            <label>Costo Extra</label>
+            <select id="costoExtra" onchange="calcular()">
+                <option value="0">$0.00</option>
+                <option value="0.50">$0.50</option>
+                <option value="1">$1.00</option>
+                <option value="2">$2.00</option>
+                <option value="3">$3.00</option>
+            </select>
+        </div>
+        <div class="input-box">
+            <label>Pzas/Paquete</label>
+            <input type="number" id="pzasPaquete" placeholder="Ej. 24" oninput="calcular()">
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 25px;">
+
+    <div class="results-grid">
+        <div class="card highlight">
+            <div class="card-title">Precio 1 Pieza</div>
+            <div class="card-price" id="p1">$0.00</div>
+            <div class="card-note">Precio Unitario SIN IVA</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Lote 3 Piezas (Total)</div>
+            <div class="card-price" id="p3">$0.00</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Lote 6 Piezas (Total)</div>
+            <div class="card-price" id="p6">$0.00</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Lote 12 Piezas (Total)</div>
+            <div class="card-price" id="p12">$0.00</div>
+        </div>
+        
+        <div class="card" style="background-color: #FFF2CC;">
+            <div class="card-title">Paquete Completo</div>
+            <div class="card-price" id="pPaq">$0.00</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">35% (1 pz)</div>
+            <div class="card-price" id="pLib">$0.00</div>
+        </div>
+        <div class="card">
+            <div class="card-title">30% (1 pz)</div>
+            <div class="card-price" id="pAba">$0.00</div>
+        </div>
+        
+        <div class="card" style="border-color: #34D399; background-color: #ECFDF5;">
+            <div class="card-title">Tu Ganancia Neta (1pz)</div>
+            <div class="card-price" style="color: #059669;" id="pGanancia">$0.00</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        * Design by Gabriel Ruiz
+    </div>
+</div>
+
+<script>
+    function calcular() {
+        // Obtener valores
+        let base = parseFloat(document.getElementById('costoBase').value) || 0;
+        let extra = parseFloat(document.getElementById('costoExtra').value) || 0;
+        let pzas = parseFloat(document.getElementById('pzasPaquete').value) || 0;
+
+        let costoTotal = base + extra;
+
+        // Constantes
+        const IVA = 1.16;
+        const TARJETA = 1.045;
+
+        // Márgenes
+        const m1 = 0.60;
+        const m3 = 0.55;
+        const m6 = 0.50;
+        const m12 = 0.45;
+        const mPaq = 0.40;
+        const mLib = 0.35;
+        const mAba = 0.30;
+
+        // Función auxiliar para calcular precio final con tarjeta
+        function calcPrecio(margen) {
+            if (costoTotal === 0) return 0;
+            let precioSinIVA = costoTotal / (1 - margen);
+            let precioConIVA = precioSinIVA * IVA;
+            let precioFinal = precioConIVA * TARJETA;
+            return precioFinal;
+        }
+
+        // Cálculos
+        let precio1 = calcPrecio(m1);
+        let precio3 = calcPrecio(m3) * 3;
+        let precio6 = calcPrecio(m6) * 6;
+        let precio12 = calcPrecio(m12) * 12;
+        let precioPaq = (pzas > 0) ? calcPrecio(mPaq) * pzas : 0;
+        let precioLib = calcPrecio(mLib);
+        let precioAba = calcPrecio(mAba);
+
+        // Ganancia Neta (Precio 1pz Final / Tarjeta / IVA - Costo)
+        let ganancia = (precio1 > 0) ? (precio1 / TARJETA / IVA) - costoTotal : 0;
+
+        // Mostrar resultados
+        const fmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+        document.getElementById('p1').innerText = fmt.format(precio1);
+        document.getElementById('p3').innerText = fmt.format(precio3);
+        document.getElementById('p6').innerText = fmt.format(precio6);
+        document.getElementById('p12').innerText = fmt.format(precio12);
+        document.getElementById('pPaq').innerText = (pzas > 0) ? fmt.format(precioPaq) : "---";
+        document.getElementById('pLib').innerText = fmt.format(precioLib);
+        document.getElementById('pAba').innerText = fmt.format(precioAba);
+        document.getElementById('pGanancia').innerText = fmt.format(ganancia);
+    }
+</script>
+
+</body>
+</html>
